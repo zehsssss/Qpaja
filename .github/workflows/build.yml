@@ -1,0 +1,34 @@
+name: Build APK
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q ChessArena_APK_Project.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install dependencies
+        working-directory: ChessArena
+        run: npm install
+      - name: Add Android platform
+        working-directory: ChessArena
+        run: npx cap add android
+      - name: Sync web assets
+        working-directory: ChessArena
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: ChessArena/android
+        run: ./gradlew assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChessArena-apk
+          path: ChessArena/android/app/build/outputs/apk/debug/app-debug.apk
